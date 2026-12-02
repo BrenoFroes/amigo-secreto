@@ -6,170 +6,109 @@
 <title>Amigo secreto de Natal</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
-:root{--bg:#eef3ee;--surface:#fff;--ink:#12261e;--muted:#55695f;--line:#cfdcd3;--accent:#b3261e;--on-accent:#fff;--chip:#e2ece5;
+:root{--bg:#eef3ee;--surface:#fff;--ink:#12261e;--muted:#55695f;--line:#cfdcd3;--accent:#b3261e;--on-accent:#fff;--chip:#e2ece5;--err:#b3261e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1f19;--surface:#17302a;--ink:#e9f1ec;--muted:#9db3a8;--line:#27463c;--accent:#e0584f;--on-accent:#1a0705;--chip:#1f3d34}}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1f19;--surface:#17302a;--ink:#e9f1ec;--muted:#9db3a8;--line:#27463c;--accent:#e0584f;--on-accent:#1a0705;--chip:#1f3d34;--err:#ff8a80}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.5}
 main{max-width:640px;margin:0 auto;padding:28px 18px 48px}
 h1{font-size:clamp(2rem,8vw,3rem);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
-p.lead{color:var(--muted);margin:0 0 24px;max-width:46ch}
-button,a.btn{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;text-decoration:none;display:inline-block}
-button:focus-visible,a.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.primary{background:var(--accent)!important;color:var(--on-accent)!important;border-color:var(--accent)!important;font-weight:600;padding:14px 20px;font-size:1.05rem}
-.item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
-.item .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.item.sent{opacity:.55}
-.item textarea{width:100%;margin-top:10px;font:inherit;font-size:.9rem;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+p.lead{color:var(--muted);margin:0 0 20px;max-width:46ch}
+button,input{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.names button{background:var(--chip);border-color:transparent}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;margin:18px 0}
-.card .who{color:var(--muted);margin:0}
-.card .target{font-size:clamp(2rem,10vw,3.2rem);font-weight:800;margin:6px 0 0;letter-spacing:-.02em}
-.small{font-size:.9rem;color:var(--muted)}
+.card .who{color:var(--muted);margin:0 0 10px}
+.card .target{font-size:clamp(2rem,10vw,3.2rem);font-weight:800;margin:6px 0 16px;letter-spacing:-.02em}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:140px}
+.err{color:var(--err);margin:10px 0 0}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<!-- Tela de quem recebeu o link -->
-<section id="personal" hidden>
-  <h1>Amigo secreto 🎁</h1>
-  <div class="card">
-    <p class="who" id="pWho"></p>
-    <p class="target" id="pTarget"></p>
-  </div>
-  <p class="small">Guarde segredo e boas compras!</p>
-</section>
-
-<!-- Tela do organizador -->
-<section id="organizer">
   <h1>Amigo secreto de Natal 🎁</h1>
-  <p class="lead">Faça o sorteio e envie a cada pessoa o link dela. Você não vê quem cada um tirou.</p>
-  <div id="start"><button class="primary" id="drawBtn">Sortear agora</button></div>
-  <div id="send" hidden>
-    <p><strong>Sorteio feito.</strong> Toque em um nome para enviar o link dessa pessoa:</p>
-    <div id="items"></div>
-    <div class="row"><button id="again">Refazer sorteio</button></div>
-    <p class="small">Depois de enviar, não refaça o sorteio: os links já enviados continuam mostrando o sorteio anterior.</p>
+  <p class="lead" id="lead">Toque no seu nome e digite a senha que você recebeu para ver quem tirou.</p>
+  <div class="names" id="names"></div>
+
+  <div class="card" id="ask" hidden>
+    <p class="who" id="cWho"></p>
+    <div class="row">
+      <input id="pw" type="password" autocomplete="off" autocapitalize="none" placeholder="Sua senha" aria-label="Sua senha">
+      <button class="primary" id="go">Ver</button>
+      <button id="no">Cancelar</button>
+    </div>
+    <p class="err" id="err" hidden></p>
   </div>
-</section>
+
+  <div class="card" id="card" hidden>
+    <p class="who" id="who"></p>
+    <p class="target" id="target"></p>
+    <button id="hide">Esconder</button>
+  </div>
 </main>
 
 <script>
-const NAMES = ["Luana","Ana Carla","Nice","Pedro","Camylla","Leandro","Keila","Beto","Nilda","Yasmin","Breno","Brenda","Miguel","Wagner","Claudia","Rômulo","Tamiris","Theo Victor","Iraci","Tassiane","Caio","Heitor","Rafaella","Davi","Lavínia"];
-const FIXED = {"Wagner":"Miguel","Nice":"Luana"};
-const COUPLES = [];
-const KEY = "amigo-secreto-2026-v2";
+const NAMES = ["Luana", "Ana Carla", "Nice", "Pedro", "Camylla", "Leandro", "Keila", "Beto", "Nilda", "Yasmin", "Breno", "Brenda", "Miguel", "Wagner", "Claudia", "Rômulo", "Tamiris", "Theo Victor", "Iraci", "Tassiane", "Caio", "Heitor", "Rafaella", "Davi", "Lavínia"];
+const DATA = {"Luana": {"s": "60w8+SIT1tHqjBgbrW/5dA==", "i": "PVr+J+8fuUu5jYbX", "c": "pTDGeTJN5ZNjNtXGycEE2+xy6JLIEA=="}, "Ana Carla": {"s": "sUo5GMdCkN4TVxrdPfvZMQ==", "i": "sSxSU8tXnfsvGdRi", "c": "x7XSW/3DqfOHwl20vVC9nCIxKkNCuOc="}, "Nice": {"s": "xP8dVb/803r7ZaD2cowhsg==", "i": "A4vt0RZJb8XzDvsR", "c": "I1bG9t7R0J0FH/iRtzWd11ka0UnH"}, "Pedro": {"s": "0eVvx7lWqeIdukvnr5QAqQ==", "i": "jloYrl3/jtLvpjwU", "c": "8HWErN/vIdBEQ3EXiiZ9hY+8/QS1QIrrFQ=="}, "Camylla": {"s": "xpXOMansOgIvdDAFiTMICQ==", "i": "58cfdCWAdw8e/u4A", "c": "evf1MjUuiTVcjtKIdXylChxOtkUx"}, "Leandro": {"s": "jZgzwlxsUvvTlt/JqkLLcA==", "i": "vjGe6De/gTzd0f0E", "c": "lklNfB79Y5NqejGan8VXgLlp5JJ5SA=="}, "Keila": {"s": "Ltv8DqFYCQ0/qnMWGNxQfQ==", "i": "KPAPyS53qD3dXHxJ", "c": "toThZbvZzVx4rvIBSi+sKCL3rLs="}, "Beto": {"s": "PjB4lRaJBpOvW+PmfvhSMQ==", "i": "hmBPJs0ZgsIHUNB4", "c": "KuvkyXqI6yNeITBvJG7uKkdj9FS2Vg=="}, "Nilda": {"s": "2vAq6c2tBJFrJuAG2DV52A==", "i": "Ke2rcLFFAUjZtesG", "c": "cazkfgJnqnpp9/L/+DYCgCERNo/cTF8QvvVH"}, "Yasmin": {"s": "jzQ9fQVv7Dhhr40s4okqTg==", "i": "M5FgVQKQHmP18AuA", "c": "p37FRhbcnJ3nmSj+dsNMP0YP8d4x"}, "Breno": {"s": "gWIduWKojGp/8fJBw+qGAQ==", "i": "l0E1JSobSm1Kg+6z", "c": "M4+WSOqkCOXqlY7OVuY7D+cPpIM="}, "Brenda": {"s": "deh8Hy4j4graIEhzPqiCiA==", "i": "FhPDAsTiZ4csVvzm", "c": "BzQqBOTMY0SBM98h4Cf9zsCfZUt2LIw="}, "Miguel": {"s": "DYHSlCiLPZNjUxD4NHfDlQ==", "i": "eccc9eam/5VAKw/h", "c": "j7dxaiQbKTy99saB8iHvmQOKIFBx9/1W"}, "Wagner": {"s": "reyi7JwetP/2lmTZbxC5Fg==", "i": "y0aJVgU28YNm5t6q", "c": "dNGiJIghY54+iES+XvdlCRNfzJa28A=="}, "Claudia": {"s": "UZdwoC2RD+2BCQ8tiozHdA==", "i": "USkl4ULkJYvH1tKT", "c": "9OszzYAu72UWTxu8sQh++Jt1JcGUmkyd"}, "Rômulo": {"s": "SUvuE/ybAG7RwyT9VtYSHw==", "i": "mr8jYza98g+TpJWB", "c": "i6MUD3PObJSvIspiYRX7yOHaAV6xj8I="}, "Tamiris": {"s": "70P4LvK7LlF5ttTMXTUZJA==", "i": "TnRYljFyg2qGB5xN", "c": "hvnJ16SzZPzhTVGBQaj5s7wFKMbKGQ=="}, "Theo Victor": {"s": "HY4M+YVSPoTY03yxVaoD+Q==", "i": "82bSQHVq8/Oee6QO", "c": "MG3BZVWN8vmIG+/cVY8906dexIPzeYC6"}, "Iraci": {"s": "tjqvYyIQYJDcFx0gyRGLYQ==", "i": "RX/OF/BqWlBVsuEe", "c": "2TgkUvhkAqE4uixoDFTpsWCBW00ag7A="}, "Tassiane": {"s": "VBo2+aRx1Z0uwHeaIH6jtw==", "i": "G3LsYJd3P6PrHSnI", "c": "u5sOndU5HOAVSYTzNlSg1l3QtDc="}, "Caio": {"s": "miU2CPHl7gdxYLb2PSFf3g==", "i": "9kekIT0//l+vtsWl", "c": "5bZH/APY5H0oV7lPNiCMErhSC03D"}, "Heitor": {"s": "id1K19AcmE4QOiOjh24Xng==", "i": "N5jkYESUEy22XSR6", "c": "Vy0PnmC2p1Bh+J8raaInlUZ2ZhOo"}, "Rafaella": {"s": "+EThm2ASgvDUlLNyQOlYag==", "i": "daqDfcLAFoU1M7yG", "c": "bEh2flU/nHhW28NMgj0j39xQx4E="}, "Davi": {"s": "UIkX29K6kKhT9Idqm1efqg==", "i": "xOCaWMS+79rMTO7j", "c": "lUQXgaWA9Eas4kWunkZLJOXzcurtbrI="}, "Lavínia": {"s": "tERtYF1MDVKI2msMqyiR8Q==", "i": "o2CenVDtmb5kfwS0", "c": "ZA0p8iLpu8TlA6MguTfXvjOmnr8t"}};
+const ITER = 200000;
 const $ = id => document.getElementById(id);
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let chosen = null;
 
-const forbidden = new Set();
-COUPLES.forEach(([a,b])=>{forbidden.add(a+"|"+b);forbidden.add(b+"|"+a)});
-NAMES.forEach(n=>forbidden.add(n+"|"+n));
-
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-
-function draw(){
-  const givers = NAMES.filter(n=>!(n in FIXED));
-  const fixedTargets = new Set(Object.values(FIXED));
-  const receivers = NAMES.filter(n=>!fixedTargets.has(n));
-  for(let t=0;t<20000;t++){
-    const r = shuffle(receivers);
-    if(givers.every((g,i)=>!forbidden.has(g+"|"+r[i]))){
-      const res = {...FIXED};
-      givers.forEach((g,i)=>res[g]=r[i]);
-      return res;
-    }
-  }
-  throw new Error("Não foi possível sortear.");
+async function decrypt(name, pw){
+  const d = DATA[name], enc = new TextEncoder();
+  const km = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:unb64(d.s), iterations:ITER, hash:"SHA-256"}, km, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(d.i)}, key, unb64(d.c));
+  return new TextDecoder().decode(pt);
 }
 
-/* Código do link: não dá para ler a olho, mas não é criptografia forte. */
-function encode(g, r, key){
-  const n = NAMES.indexOf(g)*100 + NAMES.indexOf(r);
-  return "v-" + key.toString(36) + "-" + (n ^ key).toString(36);
-}
-function decode(hash){
-  const m = /^#?v-([0-9a-z]+)-([0-9a-z]+)$/.exec(hash);
-  if(!m) return null;
-  const n = parseInt(m[2],36) ^ parseInt(m[1],36);
-  const g = NAMES[Math.floor(n/100)], r = NAMES[n%100];
-  return g && r ? {g, r} : null;
+function reset(){
+  chosen = null;
+  $("ask").hidden = true; $("card").hidden = true; $("err").hidden = true;
+  $("pw").value = ""; $("target").textContent = "";
 }
 
-let state = null; // {result, key, sent}
-function load(){try{const s=localStorage.getItem(KEY);if(s)state=JSON.parse(s)}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-
-function linkFor(name){
-  const base = location.href.split("#")[0];
-  return base + "#" + encode(name, state.result[name], state.key);
-}
-function messageFor(name){
-  return "🎁 Amigo secreto de Natal!\nOi, " + name + "! Toque no link para ver quem você tirou (não conta pra ninguém):\n" + linkFor(name);
-}
-
-function renderOrganizer(){
-  $("start").hidden = !!state;
-  $("send").hidden = !state;
-  if(!state) return;
-  const box = $("items"); box.innerHTML = "";
-  NAMES.forEach(n=>{
-    const d = document.createElement("div");
-    d.className = "item" + (state.sent[n] ? " sent" : "");
-    const top = document.createElement("div"); top.className = "top";
-    const label = document.createElement("span");
-    label.textContent = n + (state.sent[n] ? " (enviado)" : "");
-    const b = document.createElement("button"); b.textContent = "Enviar link";
-    top.append(label, b); d.append(top);
-    const panel = document.createElement("div"); panel.hidden = true;
-    const msg = messageFor(n);
-    const ta = document.createElement("textarea"); ta.rows = 4; ta.readOnly = true; ta.value = msg;
-    const row = document.createElement("div"); row.className = "row";
-    const wa = document.createElement("a"); wa.className = "btn primary"; wa.textContent = "Abrir no WhatsApp";
-    wa.href = "https://wa.me/?text=" + encodeURIComponent(msg); wa.target = "_blank"; wa.rel = "noopener";
-    wa.onclick = ()=>{state.sent[n] = true; save();};
-    const cp = document.createElement("button"); cp.textContent = "Copiar mensagem";
-    cp.onclick = async ()=>{
-      try{await navigator.clipboard.writeText(msg); cp.textContent = "Copiado";}
-      catch(e){ta.select(); cp.textContent = "Selecione e copie acima";}
-      state.sent[n] = true; save();
-    };
-    const done = document.createElement("button"); done.textContent = "Marcar como enviado";
-    done.onclick = ()=>{state.sent[n] = true; save(); renderOrganizer();};
-    row.append(wa, cp, done); panel.append(ta, row); d.append(panel);
-    b.onclick = ()=>{panel.hidden = !panel.hidden};
-    box.append(d);
-  });
-}
-
-function route(){
-  const p = decode(location.hash);
-  $("personal").hidden = !p;
-  $("organizer").hidden = !!p;
-  if(p){
-    $("pWho").textContent = "Olá, " + p.g + "! Você tirou:";
-    $("pTarget").textContent = p.r;
-  } else renderOrganizer();
-}
-
-$("drawBtn").onclick = ()=>{
-  try{
-    state = {result: draw(), key: 1000 + Math.floor(Math.random()*3000), sent: {}};
-    save(); renderOrganizer();
-  }catch(e){$("drawBtn").textContent = e.message}
-};
-(function(){
-  const b = $("again"); let armed = false, t;
+NAMES.forEach(n=>{
+  const b = document.createElement("button");
+  b.textContent = n;
   b.onclick = ()=>{
-    if(!armed){armed = true; b.textContent = "Toque de novo para confirmar"; t = setTimeout(()=>{armed = false; b.textContent = "Refazer sorteio"}, 4000); return;}
-    clearTimeout(t); armed = false; b.textContent = "Refazer sorteio";
-    state = null; save(); renderOrganizer();
+    reset(); chosen = n;
+    $("cWho").textContent = n + ", digite sua senha:";
+    $("ask").hidden = false;
+    $("pw").focus();
   };
-})();
+  $("names").appendChild(b);
+});
 
-load(); route();
-window.addEventListener("hashchange", route);
+async function submit(){
+  if(!chosen) return;
+  const pw = $("pw").value.trim().toLowerCase();
+  $("err").hidden = true;
+  if(!pw){$("err").textContent = "Digite a senha."; $("err").hidden = false; return}
+  $("go").disabled = true;
+  try{
+    const target = await decrypt(chosen, pw);
+    $("ask").hidden = true;
+    $("who").textContent = chosen + ", você tirou:";
+    $("target").textContent = target;
+    $("card").hidden = false;
+    $("pw").value = "";
+  }catch(e){
+    $("err").textContent = (window.crypto && crypto.subtle) ? "Senha incorreta." : "Este navegador não abriu a página de forma segura. Use o endereço https.";
+    $("err").hidden = false;
+  }
+  $("go").disabled = false;
+}
+$("go").onclick = submit;
+$("pw").addEventListener("keydown", e=>{if(e.key === "Enter") submit()});
+$("no").onclick = reset;
+$("hide").onclick = reset;
 </script>
 </body>
 </html>
